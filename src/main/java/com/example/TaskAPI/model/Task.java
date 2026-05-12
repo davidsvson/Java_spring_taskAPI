@@ -1,9 +1,22 @@
 package com.example.TaskAPI.model;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 public class Task {
     private Integer id;
+
+    @NotBlank(message = "Name have to have a value")
+    @Size(min=2, message = "Name must be at leats 2 characters")
     private String name;
+
+    @NotNull(message = "Done must be true or false")
     private Boolean done;
+
+//    @Email
+//    private String email;
 
     public Task() {}
 

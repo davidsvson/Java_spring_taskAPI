@@ -2,9 +2,13 @@ package com.example.TaskAPI.controller;
 
 import com.example.TaskAPI.model.Task;
 import com.example.TaskAPI.repository.TaskRepository;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
 
 @RestController
 public class TaskController {
@@ -23,25 +27,32 @@ public class TaskController {
     }
 
     @PostMapping("/tasks")
-    public String addTask(@RequestBody Task task) {
+    public ResponseEntity<Task> addTask(@Valid @RequestBody Task task) {
         repository.save(task);
-        return "Task added";
+        //return new ResponseEntity<>(task, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(task);
     }
 
 
     @DeleteMapping("/tasks/{id}")
-    public String deleteTask(@PathVariable int id) {
+    public ResponseEntity<Void> deleteTask(@PathVariable int id) {
+        Task task = repository.findById(id);
+
+        if (task == null) {
+            return ResponseEntity.notFound().build();
+        }
+
         repository.delete(id);
-        return "Task deleted";
+        return ResponseEntity.noContent().build();
     }
 
 
     @PatchMapping("/tasks/{id}")
-    public String patchTask(@PathVariable int id, @RequestBody Task updates) {
+    public ResponseEntity<Task> patchTask(@PathVariable int id, @RequestBody Task updates) {
         Task task = repository.findById(id);
 
         if (task == null) {
-            return "Task not found";
+            return ResponseEntity.notFound().build();
         }
 
         if (updates.getName() != null) {
@@ -52,7 +63,7 @@ public class TaskController {
             task.setDone(updates.getDone());
         }
 
-        return "task updated";
+        return ResponseEntity.ok(task);
     }
 
 
