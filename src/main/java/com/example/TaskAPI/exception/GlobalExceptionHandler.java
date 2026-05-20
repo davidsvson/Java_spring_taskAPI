@@ -1,5 +1,6 @@
 package com.example.TaskAPI.exception;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -13,6 +14,11 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+
+    // När spring har fångat fel av typen MethodargumentNotValidException
+    // då kommer spring köra denna metod opch skicka med objektet som argument
+    // i vårt fall så är det valideringen för task (ex @NotNull done)
+    // MethodArgumentException-klassen finns redan skapad
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidationsExceptions(MethodArgumentNotValidException e) {
         Map<String, String> errors = new HashMap<>();
@@ -23,6 +29,18 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(errors);
     }
+
+    // När fel av "vår" typ TaskNotfoundException har fångats
+    // TasknotfoundException har vi skapat själva
+    @ExceptionHandler(TaskNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(TaskNotFoundException e) {
+        Map<String, String> error = new HashMap<>();
+
+        error.put("error", e.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
 
 
 

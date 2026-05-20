@@ -1,11 +1,13 @@
 package com.example.TaskAPI.controller;
 
+import com.example.TaskAPI.exception.TaskNotFoundException;
 import com.example.TaskAPI.model.Task;
 import com.example.TaskAPI.repository.TaskRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -41,8 +43,12 @@ public class TaskController {
     public ResponseEntity<Void> deleteTask(@PathVariable int id) {
         Task task = repository.findById(id);
 
+
         if (task == null) {
-            return ResponseEntity.notFound().build();
+            //kasta ett fel
+          //  throw new MethodArgumentNotValidException();
+            throw new TaskNotFoundException("Task not found: " + id);
+           // return ResponseEntity.notFound().build();
         }
 
         repository.delete(id);
