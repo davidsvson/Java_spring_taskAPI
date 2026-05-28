@@ -15,9 +15,9 @@ import java.util.Map;
 @RestController
 public class AuthController {
 
-    private AuthenticationManager authManager;
+    private final AuthenticationManager authManager;
 
-    private JwtService jwtService;
+    private final JwtService jwtService;
 
     public AuthController(AuthenticationManager authManager, JwtService jwtService) {
         this.authManager = authManager;
@@ -28,15 +28,16 @@ public class AuthController {
     public ResponseEntity<?> login(@RequestBody LoginRequest req) {
 
         try {
-            //1. authenticate
+            // Inloggning valideras först så att token bara skapas för verifierad användare.
             authManager.authenticate(new UsernamePasswordAuthenticationToken(req.getUsername(), req.getPassword()));
 
-            //2. skapa token
+            // Token används för stateless autentisering i efterföljande API-anrop.
             String token = jwtService.generateToken(req.getUsername());
 
-            //3. returnera token
+            // Endast token returneras för att hålla svaret minimalt och undvika läckage av intern info.
             return ResponseEntity.ok(Map.of("token", token));
         } catch ( Exception e) {
+            // Samma felkod för alla misslyckade inloggningar minskar informationsläckage.
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
         }
     }

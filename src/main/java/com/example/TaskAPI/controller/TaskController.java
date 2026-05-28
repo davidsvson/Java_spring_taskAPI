@@ -7,7 +7,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,11 +14,10 @@ import java.util.List;
 
 @RestController
 public class TaskController {
-    private TaskRepository repository;
+    private final TaskRepository repository;
 
-    // När spring skapar ett object av TaskController ( som den gör eftersom vi har @Restkontroller anotationen)
-    // så kommer spring använda denna konstruktor. Eftersom vi säger att konstruktorn ska ta in ett TaskRepsoitory objekt
-    // så kommer spring använda det Taskrepository objekt som den skapat åt oss
+    // Konstruktorinjektion gör beroendet tydligt och säkert redan vid uppstart.
+    // Det minskar risken för null-fel och gör klassen lättare att testa.
     public TaskController(TaskRepository repository) {
         this.repository = repository;
     }
@@ -32,8 +30,8 @@ public class TaskController {
     @PostMapping("/tasks")
     @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<Task> addTask(@Valid @RequestBody Task task) {
+        // @Valid stoppar ogiltig data tidigt så att fel inte sprids till repository-lagret.
         repository.save(task);
-        //return new ResponseEntity<>(task, HttpStatus.CREATED);
         return ResponseEntity.status(HttpStatus.CREATED).body(task);
     }
 
@@ -45,10 +43,8 @@ public class TaskController {
 
 
         if (task == null) {
-            //kasta ett fel
-          //  throw new MethodArgumentNotValidException();
+                        // Vi kastar domänspecifikt fel för att ge konsekvent 404-svar via central felhantering.
             throw new TaskNotFoundException("Task not found: " + id);
-           // return ResponseEntity.notFound().build();
         }
 
         repository.delete(id);
@@ -65,6 +61,7 @@ public class TaskController {
         }
 
         if (updates.getName() != null) {
+            // PATCH ska bara ändra fält som faktiskt skickas in.
             task.setName(updates.getName());
         }
 
